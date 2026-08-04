@@ -154,18 +154,16 @@ Skill 会实时研究公司与岗位，把 JD 需求映射到候选人的动作�
 
 ### 为什么适配度高的个人总结很重要？
 
-这套方法的核心观点来自一份匿名化求职辅导通话：简历通常不是按文章的方式被逐字阅读。HR 往往会在数秒内先形成一个候选人印象，再决定是否继续阅读详细经历。
+这套方法的核心观点来自本人在简历辅导经历中沉淀下的方法论与求职潜规则：简历通常不是按文章的方式被逐字阅读。特定行业的 HR 往往会在数秒内先形成一个候选人印象，再决定是否继续阅读详细经历。
 
 普通的技能罗列把解释成本全部留给 HR；高质量个人总结则先替候选人完成定义，用目标岗位熟悉的关键词说明“你是谁、会什么、能完成什么”，再引导 HR 到后文验证这些判断。
 
-因此，个人总结不是缩短版自传，而是整份简历的检索入口：
+因此，个人总结不是缩短版自传，而是你的定位：
 
 - 候选人在目标行业中是什么类型的人？
 - 最强的两组能力是什么？
 - 哪些方法、工具、指标和交付物能体现专业度？
 - HR 接下来应该重点查看哪些履历证据？
-
-原始通话稿和候选人材料不会进入公开仓库；本项目只保留匿名化、可复用的方法论。
 
 ### Skill 会做什么？
 
@@ -225,9 +223,8 @@ cp -R bio-for-cv/skills/bio-for-cv ~/.agents/skills/bio-for-cv
 
 不同 Agent 的全局目录可能不同，推荐优先使用 `npx skills add` 自动选择正确位置。
 
-### 隐私与写作边界
+### 隐私与边界
 
-- 不打包简历、联系方式、录音稿或实时公司研究材料。
 - 公开示例全部匿名化或虚构化。
 - 可以用行业术语重新命名已有动作，即使原简历没有逐字出现该术语。
 - 可以把相邻方法写成可迁移能力，但具体任职、项目、工具实操、数据、奖项和历史结果必须有来源。
@@ -244,7 +241,7 @@ python3 skills/bio-for-cv/scripts/validate_output.py summary.txt
 
 ### 致谢
 
-方法论起点来自一次匿名化求职辅导通话，重点吸收了“HR 数秒阅读”“先定义候选人，再引导验证”“总—分结构”和“不同 JD 使用不同能力语言”等观点。项目结构与安装方案参考了 [Agent Skills 开放规范](https://agentskills.io/specification)、[OpenAI Plugins](https://github.com/openai/plugins)、[Anthropic Skills](https://github.com/anthropics/skills) 与 [`skills` CLI](https://github.com/vercel-labs/skills)。
+方法论起点来自一次匿名化求职通话，重点吸收了“HR 数秒阅读”“先定义候选人，再引导验证”“总—分结构”和“不同 JD 使用不同能力语言”等方法论。项目结构与安装方案参考了 [Agent Skills 开放规范](https://agentskills.io/specification)、[OpenAI Plugins](https://github.com/openai/plugins)、[Anthropic Skills](https://github.com/anthropics/skills) 与 [`skills` CLI](https://github.com/vercel-labs/skills)。
 
 ## License
 
