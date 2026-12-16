@@ -57,7 +57,7 @@ The original conversation and candidate materials are not included in this repos
 - Adapts vocabulary to the target industry, including GTM, PMO, WBS, Funnel, RAG, CEX/DEX, GMV, Unit Economics, and other role-relevant terms.
 - Avoids turning availability, year of study, location, or internship duration into generation blockers.
 - Produces four candidate-centered lines without analysis, citations, headings, or a fifth line.
-- Keeps those lines at capability-domain altitude: a professional map of abilities, judgment dimensions, and one functional task chain. Spoken asides, daily ticket handling, and experience-section procedures stay out of the summary.
+- Keeps those lines at capability-domain altitude: a professional map of abilities, judgment dimensions, and one functional task chain. Spoken asides, yes/no questions, obligation talk, daily ticket handling, and experience-section procedures stay out of the summary.
 
 ### Four-line funnel
 
@@ -179,7 +179,7 @@ Skill 会实时研究公司与岗位，把 JD 需求映射到候选人的动作�
 - 根据目标行业选择 GTM、PMO、WBS、Funnel、RAG、CEX/DEX、GMV、Unit Economics 等专业语言。
 - 不把年级、到岗、地点、排班和实习时长变成摘要生成门槛。
 - 严格输出四条候选人中心的个人总结，不附加分析、标题、引用或第五条。
-- 四条停在宏观能力域、判断维度和一条职能任务链，保持简历语体。口语收束、当日手续，以及经历正文里的记录模板、拍摄配方和系统字段，不进入开头。
+- 四条停在宏观能力域、判断维度和一条职能任务链，保持简历语体。疑问、选择和义务口吻（哪些、是否、还是、应该、必须、拆成、落到、守住），以及当日手续、经历正文里的记录模板、拍摄配方和系统字段，不进入开头。
 
 ### 四条固定漏斗
 

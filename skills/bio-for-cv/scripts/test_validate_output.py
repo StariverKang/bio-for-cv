@@ -196,14 +196,14 @@ class ValidateOutputTests(unittest.TestCase):
     def test_accepts_plain_language_liquidity_mechanism(self) -> None:
         updated = VALID_SAMPLE.replace(
             "完成资料检索、赛道拆解、个股筛选并形成深度报告与估值判断",
-            "围绕TVL、交易量与流动性深度判断盘口是否足够厚、大额买卖会否明显扰动价格",
+            "围绕TVL、交易量与流动性深度判断盘口厚薄和大额买卖造成的价格扰动",
         )
         self.assertEqual(len(validate(updated)), 4)
 
     def test_accepts_slippage_after_stated_mechanism(self) -> None:
         updated = VALID_SAMPLE.replace(
             "完成资料检索、赛道拆解、个股筛选并形成深度报告与估值判断",
-            "判断盘口厚薄和大额买卖会否扰动价格，即滑点风险，并撰写竞品分析报告",
+            "判断盘口厚薄和大额买卖造成的价格扰动，即滑点风险，并撰写竞品分析报告",
         )
         self.assertEqual(len(validate(updated)), 4)
 
@@ -224,7 +224,7 @@ class ValidateOutputTests(unittest.TestCase):
     def test_accepts_ave_dex_revised_summary(self) -> None:
         revised = """\
 1. 传播学背景，熟悉Web3钱包与CEX场景中的内容运营、社区触达与链上活动增长，兼具竞品研究和用户洞察，网感好，能够捕捉市场热点、上币叙事和社群情绪，并理解链上用户的参与动机。
-2. 行业研究能力扎实，能够运用Desk Research与Benchmark对比竞品的交易路径、增长动作和转化表现，并可围绕TVL、交易量与流动性深度判断盘口是否足够厚、大额买卖会否明显扰动价格，撰写竞品分析报告。
+2. 行业研究能力扎实，能够运用Desk Research与Benchmark对比竞品的交易路径、增长动作和转化表现，并可围绕TVL、交易量与流动性深度判断盘口厚薄和大额买卖造成的价格扰动，撰写竞品分析报告。
 3. 用户sense较好，善于从VOC、User Journey、社群反馈和路径阻塞定位真实卡点，能够推进KOL筛选并开展Telegram与X宣发，把文案歧义、入口错位和奖励路径中断还原到具体步骤，形成可验收的反馈清单。
 4. 闭环意识强，能够串联活动规则配置、渠道宣发、合作推进与反馈归纳，围绕Listing、Airdrop与Quest组织触达和转化，追踪CTR、CVR与链上活跃，沉淀SOP与复盘结论。
 """
@@ -309,6 +309,17 @@ class ValidateOutputTests(unittest.TestCase):
         self.assertIn("至少一条用 2–4 个同类关键词", PATTERNS)
         self.assertIn("自然能力语言", PATTERNS)
         self.assertIn("可观察问题类型", PATTERNS)
+
+    def test_rejects_interrogative_obligation_and_spoken_verbs(self) -> None:
+        for spoken in (
+            "判断哪些环节是否达成",
+            "增长来自内容、达人还是渠道",
+            "哪些步骤不该自动化",
+            "必须守住口进口径",
+            "把功能拆成前后对比",
+            "变化落到声量上",
+        ):
+            self.assert_rejected("商业分析背景", spoken + "，商业分析背景", "low-altitude wording")
 
     def test_rejects_colloquial_and_execution_detail(self) -> None:
         self.assert_rejected(
