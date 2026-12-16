@@ -321,6 +321,32 @@ class ValidateOutputTests(unittest.TestCase):
         ):
             self.assert_rejected("商业分析背景", spoken + "，商业分析背景", "low-altitude wording")
 
+    def test_rejects_formulaic_business_sentences(self) -> None:
+        for spoken in (
+            "用AI编程工具做出可运行原型",
+            "熟悉产品定义、交互规则、原型验证与体验评估",
+            "维持操作可回看和确认留痕",
+            "调整钩子、信息层级和渠道组合",
+            "识别卖点表达、参与门槛和入口设计上的差距",
+            "比较竞品的版式节奏",
+        ):
+            self.assert_rejected("商业分析背景", spoken + "，商业分析背景", "business coherence")
+
+    def test_rejects_repeated_benchmark(self) -> None:
+        updated = VALID_SAMPLE.replace(
+            "长文本研究、英文商业表达与结构化沟通能力突出",
+            "再运用Benchmark做同业比较，沟通能力突出",
+        )
+        with self.assertRaisesRegex(ValidationError, "stock wording Benchmark"):
+            validate(updated)
+
+    def test_skill_requires_sentence_logic(self) -> None:
+        logic = (SKILL_ROOT / "references" / "sentence-logic.md").read_text(encoding="utf-8")
+        self.assertIn("references/sentence-logic.md", SKILL_TEXT)
+        self.assertIn("岗位动作链", LEXICON)
+        self.assertIn("竞品或同业比较不是永远叫 Benchmark", logic)
+        self.assertIn("钩子、信息层级和渠道组合", logic)
+
     def test_rejects_colloquial_and_execution_detail(self) -> None:
         self.assert_rejected(
             "商业分析背景",

@@ -226,6 +226,43 @@ LOW_ALTITUDE_PATTERNS = (
     ),
 )
 TICKET_HABIT = re.compile(r"待办|认领|遗漏|提醒|复查|负责人")
+BUSINESS_NONSENSE = (
+    (
+        re.compile(r"版式节奏|更新节奏|协作节奏|沟通节奏|同步节奏|交付节奏"),
+        "decorative cadence",
+    ),
+    (
+        re.compile(r"AI编程工具|可运行原型|可交互原型|原型验证|熟悉产品定义"),
+        "generic product or prototype claim",
+    ),
+    (
+        re.compile(r"可回看|确认留痕|留痕"),
+        "compressed pseudo-procedure",
+    ),
+    (
+        re.compile(r"参与门槛和入口设计|钩子、信息层级|信息层级和渠道"),
+        "unrelated triad",
+    ),
+)
+STOCK_LIMITS = (
+    ("Benchmark", 1),
+    ("口径", 1),
+    ("节奏", 1),
+    ("原型", 1),
+    ("人工确认", 1),
+    ("卖点表达", 1),
+)
+ENUMERATION = re.compile(
+    r"(?:[^，。；;\s]{1,16}、){1,6}[^，。；;]{1,24}"
+)
+WORK_LAYERS = (
+    ("content_craft", ("内容钩子", "文案钩子", "行动号召", "钩子")),
+    ("layout", ("信息层级", "画面重点", "主视觉", "版式")),
+    ("channel", ("渠道组合", "渠道打法")),
+    ("offer", ("卖点表达",)),
+    ("friction", ("参与门槛",)),
+    ("entry", ("入口设计",)),
+)
 
 
 class ValidationError(ValueError):
@@ -258,6 +295,61 @@ def validate_hollow_conversion(body: str, line_number: int) -> None:
             raise ValidationError(
                 f"line {line_number} converts only generic category nouns "
                 f"({', '.join(parts)}); name the concrete object from the evidence matrix"
+            )
+
+
+def layers_in(text: str) -> set[str]:
+    """Map concrete work words to layers, preferring the longest term."""
+    found: set[str] = set()
+    occupied = [False] * len(text)
+    terms = [
+        (len(word), word, layer)
+        for layer, words in WORK_LAYERS
+        for word in words
+    ]
+    for _, word, layer in sorted(terms, reverse=True):
+        start = 0
+        while True:
+            index = text.find(word, start)
+            if index < 0:
+                break
+            span = range(index, index + len(word))
+            if not any(occupied[position] for position in span):
+                for position in span:
+                    occupied[position] = True
+                found.add(layer)
+            start = index + len(word)
+    return found
+
+
+def validate_business_line(body: str, line_number: int) -> None:
+    """Reject stock phrases and enumerations that mix unrelated work layers."""
+    for pattern, label in BUSINESS_NONSENSE:
+        match = pattern.search(body)
+        if match:
+            raise ValidationError(
+                f"line {line_number} breaks business coherence ({label}: {match.group(0)}); "
+                "name this role's actual task sequence and artifact, not a reusable formula"
+            )
+
+    for enumeration in ENUMERATION.finditer(body):
+        if len(layers_in(enumeration.group(0))) >= 2:
+            raise ValidationError(
+                f"line {line_number} breaks business coherence (mixed-layer enumeration); "
+                "items joined in one list must be the same kind of object or consecutive "
+                "steps in this role's work"
+            )
+
+
+def validate_stock_repetition(bodies: list[str]) -> None:
+    """Stop one filler from becoming the default sentence for every role."""
+    joined = "\n".join(bodies)
+    for word, limit in STOCK_LIMITS:
+        count = joined.count(word)
+        if count > limit:
+            raise ValidationError(
+                f"stock wording {word} appears {count} times across the four lines; "
+                f"use it in at most {limit} line, and only when this role's work turns on it"
             )
 
 
@@ -389,6 +481,7 @@ def validate(text: str, *, allow_school: bool = False) -> list[tuple[str, int]]:
         validate_hollow_conversion(body, expected_number)
         validate_orphan_mechanism_terms(body, expected_number)
         validate_low_altitude(body, expected_number)
+        validate_business_line(body, expected_number)
 
         count = visible_length(body)
         if count < MIN_VISIBLE_CHARACTERS:
@@ -402,6 +495,8 @@ def validate(text: str, *, allow_school: bool = False) -> list[tuple[str, int]]:
                 f"maximum is {MAX_VISIBLE_CHARACTERS}"
             )
         validated.append((body, count))
+
+    validate_stock_repetition([body for body, _ in validated])
 
     ticket_hits = [
         index
