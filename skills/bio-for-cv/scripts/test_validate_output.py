@@ -262,6 +262,16 @@ class ValidateOutputTests(unittest.TestCase):
             "数据分析、商业智能与分析工程黑话库",
             "AI、数据与技术黑话库",
             "Web3 与数字资产黑话库",
+            "设计、体验与视觉传达黑话库",
+            "软件研发、测试与技术支持黑话库",
+            "制造、质量、硬件与工程项目黑话库",
+            "医疗健康与生命科学黑话库",
+            "教育、科研与知识服务黑话库",
+            "公共事务、政策与社会组织黑话库",
+            "法律、合规、风险与审计黑话库",
+            "媒体、出版、游戏与文娱黑话库",
+            "银行、保险、投行与资管黑话库",
+            "客户服务、活动会展与通用运营黑话库",
         )
         for section in required_sections:
             self.assertIn(f"## {section}", LEXICON)
@@ -282,6 +292,16 @@ class ValidateOutputTests(unittest.TestCase):
             "Data Lineage",
             "Groundedness",
             "Account Abstraction",
+            "Information Architecture",
+            "CI/CD",
+            "FMEA",
+            "Informed Consent",
+            "Learning Outcome",
+            "Program Evaluation",
+            "Contract Review",
+            "Fact-checking",
+            "Credit Underwriting",
+            "First Contact Resolution",
         )
         for term in representative_terms:
             self.assertIn(term, LEXICON)
