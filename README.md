@@ -28,7 +28,9 @@ It takes three inputs:
 2. the company and role context;
 3. the candidate's current resume or source material.
 
-It then researches the company and role, maps the JD to supported candidate evidence, translates cross-industry experience into the target industry's language, and produces exactly four numbered lines. Each line is 55–120 non-whitespace Unicode characters, with at least 280 characters across the four lines.
+It then researches the company and role, maps the JD to supported candidate evidence, translates cross-industry experience into the target industry's language, and produces exactly four numbered lines. Each line is 70–120 non-whitespace Unicode characters, with at least 280 characters across the four lines.
+
+If the prompt does not attach a resume, the skill reads the newest `.docx` in the resume library (default `~/Desktop/简历`) with `scripts/find_latest_resume.py`. It does not keep a fixed master resume. A path given in the prompt always wins.
 
 ### Why does a tailored personal summary matter?
 
@@ -150,7 +152,9 @@ bio-for-cv/
 2. 明确的公司与岗位方向；
 3. 候选人的当前简历或履历素材。
 
-Skill 会实时研究公司与岗位，把 JD 需求映射到候选人的动作、工具、数据和交付物，将跨行业经历翻译为目标行业熟悉的语言，最后严格输出四条编号文本。每条包含 55–120 个非空白 Unicode 字符，四条合计不少于 280 字符。
+Skill 会实时研究公司与岗位，把 JD 需求映射到候选人的动作、工具、数据和交付物，将跨行业经历翻译为目标行业熟悉的语言，最后严格输出四条编号文本。每条包含 70–120 个非空白 Unicode 字符，四条合计不少于 280 字符。
+
+提示词里给了简历就用那一份。没给时，用 `scripts/find_latest_resume.py` 读取简历库（默认 `~/Desktop/简历`）根目录里修改时间最新的 `.docx`，不预设固定母版。
 
 ### 为什么适配度高的个人总结很重要？
 
