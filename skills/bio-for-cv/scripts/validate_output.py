@@ -191,6 +191,32 @@ SLIPPAGE_MECHANISM = re.compile(
     r"盘口|扰动价格|价格扰动|成交价|价格冲击|price\s*impact|即滑点|也就是滑点",
     re.IGNORECASE,
 )
+LOW_ALTITUDE_PATTERNS = (
+    (re.compile(r"而不是|否则|避免"), "negative coda"),
+    (
+        re.compile(
+            r"各说各话|互相打架|反复追问|口头复述|口头对齐|自动执行按钮|"
+            r"还能不能|是不是|有没有|会不会|能不能|只追一个|当下热词|先被看见|各说一个"
+        ),
+        "colloquial wording",
+    ),
+    (
+        re.compile(
+            r"标成待办|写进每日|每日问题|优先跟进谁|卡在哪|哪句|哪一步|哪一环|哪一条|"
+            r"先改哪里|先改演示|停住后|难以及时收回|混进互不相关|未关闭|认领|"
+            r"责任人缺失|更新中断|信息遗漏"
+        ),
+        "execution detail",
+    ),
+    (
+        re.compile(
+            r"问题陈述|现有路径|期望状态|前后对比|指令演示|场景化使用|权限继承|"
+            r"不一次性替换|审计日志|审计记录|曝光只说明"
+        ),
+        "experience-detail rewrite",
+    ),
+)
+TICKET_HABIT = re.compile(r"待办|认领|遗漏|提醒|复查|负责人")
 
 
 class ValidationError(ValueError):
@@ -223,6 +249,18 @@ def validate_hollow_conversion(body: str, line_number: int) -> None:
             raise ValidationError(
                 f"line {line_number} converts only generic category nouns "
                 f"({', '.join(parts)}); name the concrete object from the evidence matrix"
+            )
+
+
+def validate_low_altitude(body: str, line_number: int) -> None:
+    """Reject spoken asides, daily tickets, and experience-section procedures."""
+    for pattern, label in LOW_ALTITUDE_PATTERNS:
+        match = pattern.search(body)
+        if match:
+            raise ValidationError(
+                f"line {line_number} uses low-altitude wording ({label}: {match.group(0)}); "
+                "keep capability domains and judgment dimensions, and leave spoken checks, "
+                "daily tickets, and experience procedures out of the summary"
             )
 
 
@@ -341,6 +379,7 @@ def validate(text: str, *, allow_school: bool = False) -> list[tuple[str, int]]:
         validate_semantic_enumerations(body, expected_number)
         validate_hollow_conversion(body, expected_number)
         validate_orphan_mechanism_terms(body, expected_number)
+        validate_low_altitude(body, expected_number)
 
         count = visible_length(body)
         if count < MIN_VISIBLE_CHARACTERS:
@@ -354,6 +393,19 @@ def validate(text: str, *, allow_school: bool = False) -> list[tuple[str, int]]:
                 f"maximum is {MAX_VISIBLE_CHARACTERS}"
             )
         validated.append((body, count))
+
+    ticket_hits = [
+        index
+        for index, (body, _) in enumerate(validated, start=1)
+        if TICKET_HABIT.search(body)
+    ]
+    if len(ticket_hits) >= 2:
+        joined = ", ".join(str(index) for index in ticket_hits)
+        raise ValidationError(
+            "low-altitude wording (repeated ticket chasing on lines "
+            f"{joined}); rewrite the summary around capability domains "
+            "and judgment dimensions"
+        )
 
     total_count = sum(count for _, count in validated)
     if total_count < MIN_TOTAL_VISIBLE_CHARACTERS:
@@ -377,8 +429,9 @@ def main() -> int:
             "Validate four rich, candidate-centered self-summary lines of 70-120 "
             "characters each, preferably 80 or more, and at least 280 characters "
             "in total, without colons, dash-based fragments, truncated Copywriting, "
-            "specific experience narration, employer/JD framing, or mixed-category "
-            "keyword enumeration; education institutions are omitted by default."
+            "specific experience narration, employer/JD framing, mixed-category "
+            "keyword enumeration, colloquial wording, or execution-detail leakage; "
+            "education institutions are omitted by default."
         )
     )
     parser.add_argument(

@@ -310,6 +310,44 @@ class ValidateOutputTests(unittest.TestCase):
         self.assertIn("自然能力语言", PATTERNS)
         self.assertIn("可观察问题类型", PATTERNS)
 
+    def test_rejects_colloquial_and_execution_detail(self) -> None:
+        self.assert_rejected(
+            "商业分析背景",
+            "各说各话，避免反复追问的商业分析背景",
+            "low-altitude wording",
+        )
+
+    def test_rejects_experience_procedure_rewritten_as_summary(self) -> None:
+        self.assert_rejected(
+            "完成资料检索、赛道拆解、个股筛选并形成深度报告与估值判断",
+            "整理成问题陈述、现有路径和前后对比、指令演示",
+            "low-altitude wording",
+        )
+
+    def test_rejects_repeated_ticket_chasing(self) -> None:
+        chased = VALID_SAMPLE.replace(
+            "能够从基本面、技术路径与经营数据建立系统判断",
+            "能够把进度写成待办，并提醒负责人补齐遗漏",
+        ).replace(
+            "形成深度报告与估值判断",
+            "复查遗漏并继续提醒负责人跟进",
+        )
+        with self.assertRaisesRegex(ValidationError, "low-altitude wording"):
+            validate(chased)
+
+    def test_skill_requires_capability_domain_altitude(self) -> None:
+        methodology = (SKILL_ROOT / "references" / "methodology.md").read_text(encoding="utf-8")
+        for phrase in (
+            "宏观能力域",
+            "判断维度",
+            "不得过度口语化",
+            "停在能力域，不进入执行手续",
+        ):
+            self.assertTrue(
+                phrase in SKILL_TEXT or phrase in methodology or phrase in PATTERNS,
+                phrase,
+            )
+
     def test_calibration_examples_pass_validator(self) -> None:
         blocks = re.findall(r"```text\n(.*?)\n```", EXAMPLES, re.DOTALL)
         self.assertGreaterEqual(len(blocks), 7)
